@@ -4,16 +4,12 @@ import logging
 import pathlib
 import sys
 
+import burningbuffalo.app
 import burningbuffalo.config
-import burningbuffalo.demo
-import burningbuffalo.disk
-import burningbuffalo.monitor
-import burningbuffalo.notifier
-import burningbuffalo.runner
-import burningbuffalo.state
+import burningbuffalo.service
 
 
-def parse_args(argv: list[str] | None) -> argparse.Namespace:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Notify once through ntfy when free disk space crosses a threshold"
     )
@@ -45,7 +41,22 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         default=0,
         help="increase log level, repeatable",
     )
-    return parser.parse_args(argv)
+    commands = parser.add_subparsers(dest="command")
+    service = commands.add_parser(
+        "service", help="manage the background service (launchd or systemd)"
+    )
+    service.add_argument("action", choices=burningbuffalo.service.ACTIONS)
+    service.add_argument(
+        "--backend",
+        choices=sorted(burningbuffalo.service.BACKENDS),
+        help="service manager to use (default: launchd on macOS, systemd on Linux)",
+    )
+    service.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="print the commands and files instead of running or writing them",
+    )
+    return parser
 
 
 def configure_logging(verbosity: int) -> None:
@@ -57,37 +68,22 @@ def configure_logging(verbosity: int) -> None:
     )
 
 
+def manage_service(args: argparse.Namespace) -> None:
+    try:
+        backend = burningbuffalo.service.make(args.backend, args.config)
+        burningbuffalo.service.perform(backend, args.action, dry_run=args.dry_run)
+    except (OSError, RuntimeError) as error:
+        sys.exit(f"service {args.action} failed: {error}")
+
+
 def main(argv: list[str] | None = None) -> None:
-    args = parse_args(argv)
+    args = build_parser().parse_args(argv)
     configure_logging(args.verbose)
+    if args.command == "service":
+        manage_service(args)
+        return
     try:
         settings = burningbuffalo.config.load(args.config)
     except (OSError, ValueError) as error:
         sys.exit(f"bad config: {error}")
-    notifier = burningbuffalo.notifier.NtfyNotifier(
-        settings.ntfy_server, settings.ntfy_topic
-    )
-    if args.demo:
-        lines = burningbuffalo.demo.run(
-            notifier,
-            settings.path,
-            settings.low_below_percent,
-            settings.ok_above_percent,
-        )
-        sys.stdout.write("\n".join(lines) + "\n")
-        return
-    monitor = burningbuffalo.monitor.Monitor(
-        store=burningbuffalo.state.make(settings.state_store, settings.state_file),
-        notifier=notifier,
-        low_below_percent=settings.low_below_percent,
-        ok_above_percent=settings.ok_above_percent,
-    )
-    if args.once:
-        monitor.check(burningbuffalo.disk.read(settings.path))
-        return
-    schedule = burningbuffalo.runner.Schedule(
-        path=settings.path,
-        check_seconds=settings.check_interval_minutes * 60,
-        heartbeat_seconds=settings.heartbeat_interval_hours * 3600,
-    )
-    burningbuffalo.runner.run_forever(monitor, schedule)
+    burningbuffalo.app.run(settings, once=args.once, demo=args.demo)
