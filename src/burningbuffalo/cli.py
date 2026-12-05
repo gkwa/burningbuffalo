@@ -5,6 +5,7 @@ import pathlib
 import sys
 
 import burningbuffalo.config
+import burningbuffalo.demo
 import burningbuffalo.disk
 import burningbuffalo.monitor
 import burningbuffalo.notifier
@@ -33,6 +34,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         help="run a single check and exit instead of looping",
     )
     parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="send every kind of message for a simulated sequence, then exit",
+    )
+    parser.add_argument(
         "--verbose",
         "-v",
         action="count",
@@ -58,11 +64,21 @@ def main(argv: list[str] | None = None) -> None:
         settings = burningbuffalo.config.load(args.config)
     except (OSError, ValueError) as error:
         sys.exit(f"bad config: {error}")
+    notifier = burningbuffalo.notifier.NtfyNotifier(
+        settings.ntfy_server, settings.ntfy_topic
+    )
+    if args.demo:
+        lines = burningbuffalo.demo.run(
+            notifier,
+            settings.path,
+            settings.low_below_percent,
+            settings.ok_above_percent,
+        )
+        sys.stdout.write("\n".join(lines) + "\n")
+        return
     monitor = burningbuffalo.monitor.Monitor(
         store=burningbuffalo.state.make(settings.state_store, settings.state_file),
-        notifier=burningbuffalo.notifier.NtfyNotifier(
-            settings.ntfy_server, settings.ntfy_topic
-        ),
+        notifier=notifier,
         low_below_percent=settings.low_below_percent,
         ok_above_percent=settings.ok_above_percent,
     )

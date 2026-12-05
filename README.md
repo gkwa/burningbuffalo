@@ -42,6 +42,14 @@ tail /Users/mtm/Library/Logs/burningbuffalo.stderr.log
 uv run --no-active --project /Users/mtm/pdev/taylormonacelli/burningbuffalo burningbuffalo --once --verbose
 ```
 
+## Preview every message
+
+Sends the low alert, both heartbeats, and the all-clear for a simulated sequence, with titles starting `demo:`, without touching the running agent.
+
+```sh
+uv run --no-active --project /Users/mtm/pdev/taylormonacelli/burningbuffalo burningbuffalo --config /Users/mtm/.config/burningbuffalo/config.toml --demo
+```
+
 ## Test
 
 ```sh
