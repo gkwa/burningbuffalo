@@ -32,18 +32,30 @@ def load(path: pathlib.Path) -> Settings:
     known = {field.name for field in dataclasses.fields(Settings)}
     unknown = set(data) - known
     if unknown:
-        raise ValueError(f"unknown keys in {path}: {', '.join(sorted(unknown))}")
+        msg = f"unknown keys in {path}: {', '.join(sorted(unknown))}"
+        raise ValueError(msg)
     settings = Settings(**data)
     validate(settings)
     return settings
 
 
-def validate(settings: Settings) -> None:
+def problems(settings: Settings) -> list[str]:
+    found = []
     if settings.ok_above_percent < settings.low_below_percent:
-        raise ValueError("ok_above_percent must not be below low_below_percent")
-    if settings.state_store not in ("memory", "file"):
-        raise ValueError("state_store must be memory or file")
+        found.append("ok_above_percent must not be below low_below_percent")
+    if settings.state_store not in {"memory", "file"}:
+        found.append("state_store must be memory or file")
     if settings.check_interval_minutes <= 0:
-        raise ValueError("check_interval_minutes must be positive")
+        found.append("check_interval_minutes must be positive")
     if settings.heartbeat_interval_hours <= 0:
-        raise ValueError("heartbeat_interval_hours must be positive")
+        found.append("heartbeat_interval_hours must be positive")
+    if not settings.ntfy_server.startswith("https://"):
+        found.append("ntfy_server must start with https://")
+    return found
+
+
+def validate(settings: Settings) -> None:
+    found = problems(settings)
+    if found:
+        msg = "; ".join(found)
+        raise ValueError(msg)

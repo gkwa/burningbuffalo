@@ -13,7 +13,8 @@ class FakeNotifier:
 
     def send(self, message: burningbuffalo.notifier.Message) -> None:
         if self.fail:
-            raise burningbuffalo.notifier.SendError("offline")
+            msg = "offline"
+            raise burningbuffalo.notifier.SendError(msg)
         self.sent.append(message)
 
 

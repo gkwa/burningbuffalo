@@ -32,6 +32,9 @@ class Notifier(typing.Protocol):
 
 class NtfyNotifier:
     def __init__(self, server: str, topic: str, timeout: float = 15) -> None:
+        if not server.startswith("https://"):
+            msg = f"ntfy server must use https: {server}"
+            raise ValueError(msg)
         self._url = f"{server.rstrip('/')}/{topic}"
         self._timeout = timeout
         self._context = ssl.create_default_context(cafile=certifi.where())
@@ -43,16 +46,18 @@ class NtfyNotifier:
         }
         if message.tags:
             headers["Tags"] = ",".join(message.tags)
-        request = urllib.request.Request(
+        request = urllib.request.Request(  # ruff: ignore[suspicious-url-open-usage]
             self._url,
             data=message.body.encode(),
             headers=headers,
             method="POST",
         )
         try:
-            with urllib.request.urlopen(
+            # The scheme is checked to be https in __init__.
+            with urllib.request.urlopen(  # ruff: ignore[suspicious-url-open-usage]
                 request, timeout=self._timeout, context=self._context
             ) as response:
                 response.read()
         except (urllib.error.URLError, TimeoutError, OSError) as error:
-            raise SendError(f"ntfy send to {self._url} failed: {error}") from error
+            msg = f"ntfy send to {self._url} failed: {error}"
+            raise SendError(msg) from error

@@ -30,8 +30,7 @@ class MemoryStore:
 
 
 class FileStore:
-    """Keeps the state in memory too, so a failed write never repeats an alert
-    while the process is alive."""
+    """Mirror the state in memory so a failed write never repeats an alert."""
 
     def __init__(self, path: pathlib.Path) -> None:
         self._path = path

@@ -57,8 +57,7 @@ def main(argv: list[str] | None = None) -> None:
     try:
         settings = burningbuffalo.config.load(args.config)
     except (OSError, ValueError) as error:
-        logging.error("bad config: %s", error)
-        sys.exit(2)
+        sys.exit(f"bad config: {error}")
     monitor = burningbuffalo.monitor.Monitor(
         store=burningbuffalo.state.make(settings.state_store, settings.state_file),
         notifier=burningbuffalo.notifier.NtfyNotifier(
@@ -70,9 +69,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.once:
         monitor.check(burningbuffalo.disk.read(settings.path))
         return
-    burningbuffalo.runner.run_forever(
-        monitor,
-        settings.path,
+    schedule = burningbuffalo.runner.Schedule(
+        path=settings.path,
         check_seconds=settings.check_interval_minutes * 60,
         heartbeat_seconds=settings.heartbeat_interval_hours * 3600,
     )
+    burningbuffalo.runner.run_forever(monitor, schedule)

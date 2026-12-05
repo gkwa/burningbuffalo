@@ -10,7 +10,7 @@ requires-python = ">=3.13"
 dependencies = ["certifi"]
 
 [project.scripts]
-burningbuffalo = "burningbuffalo:main"
+burningbuffalo = "burningbuffalo.cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -20,9 +20,32 @@ build-backend = "hatchling.build"
 preview = true
 
 [tool.ruff.lint]
-select = ["F", "E", "W"]
-extend-select = ["I"]
-extend-safe-fixes = ["F401", "F841"]
+select = ["ALL"]
+extend-safe-fixes = ["unused-import", "unused-variable"]
+ignore = [
+    # Docstrings on every module, class, and function add noise to small,
+    # self-describing code; the remaining D rules still check docstrings
+    # that do exist.
+    "undocumented-public-module",
+    "undocumented-public-class",
+    "undocumented-public-method",
+    "undocumented-public-function",
+    "undocumented-public-package",
+    "undocumented-magic-method",
+    "undocumented-public-init",
+    # Incompatible with blank-line-before-class and
+    # multi-line-summary-first-line, which are kept.
+    "incorrect-blank-line-before-class",
+    "multi-line-summary-second-line",
+    # No copyright headers in this project.
+    "missing-copyright-notice",
+    # Conflicts with ruff format.
+    "missing-trailing-comma",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest uses bare assert, and tests/ is not a package by design.
+"tests/**" = ["assert", "implicit-namespace-package"]
 
 [dependency-groups]
 dev = [

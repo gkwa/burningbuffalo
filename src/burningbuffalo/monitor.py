@@ -13,8 +13,7 @@ State = burningbuffalo.state.State
 
 
 class Monitor:
-    """Sends one message per state transition, and records the new state
-    only after the message was accepted."""
+    """Send one message per transition and record it only once accepted."""
 
     def __init__(
         self,
