@@ -16,6 +16,9 @@ class Reading:
             return 0.0
         return self.free_bytes / self.total_bytes * 100
 
+    def size_at(self, percent: float) -> str:
+        return f"{self.total_bytes * percent / 100 / GIB:.1f}G"
+
     def describe(self) -> str:
         free = self.free_bytes / GIB
         total = self.total_bytes / GIB

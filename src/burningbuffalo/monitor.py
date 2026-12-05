@@ -62,13 +62,19 @@ class Monitor:
         if target == State.LOW:
             return Message(
                 title=f"disk low on {self._host}",
-                body=f"{reading.describe()}, below {self._low_below:g}%",
+                body=(
+                    f"{reading.describe()}, below {self._low_below:g}% "
+                    f"({reading.size_at(self._low_below)})"
+                ),
                 priority=Priority.HIGH,
                 tags=("warning",),
             )
         return Message(
             title=f"disk ok on {self._host}",
-            body=f"{reading.describe()}, above {self._ok_above:g}%",
+            body=(
+                f"{reading.describe()}, above {self._ok_above:g}% "
+                f"({reading.size_at(self._ok_above)})"
+            ),
             priority=Priority.DEFAULT,
             tags=("white_check_mark",),
         )

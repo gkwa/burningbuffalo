@@ -47,6 +47,14 @@ def test_gray_zone_stays_low_then_recovers() -> None:
     assert priorities(notifier) == [4, 3]
 
 
+def test_messages_show_threshold_size() -> None:
+    monitor, notifier = make()
+    monitor.check(reading(1.4))
+    monitor.check(reading(3.5))
+    assert notifier.sent[0].body.endswith("below 2% (2.0G)")
+    assert notifier.sent[1].body.endswith("above 3% (3.0G)")
+
+
 def test_start_ok_is_silent() -> None:
     monitor, notifier = make()
     monitor.check(reading(2.4))
