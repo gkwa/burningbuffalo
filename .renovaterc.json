@@ -14,6 +14,11 @@
       "matchDepTypes": ["*"],
       "rangeStrategy": "pin",
       "recreateWhen": "always"
+    },
+    {
+      "description": "requires-python is a floor for users, not a version to pin",
+      "matchDepTypes": ["requires-python"],
+      "enabled": false
     }
   ],
   "platformAutomerge": true,
