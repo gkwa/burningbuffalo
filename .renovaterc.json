@@ -23,7 +23,7 @@
     {
       "description": "Wait before trusting a new action release, so a compromised one is likely caught and pulled first",
       "matchManagers": ["github-actions"],
-      "minimumReleaseAge": "3 days"
+      "minimumReleaseAge": "7 days"
     }
   ],
   "platformAutomerge": true,
