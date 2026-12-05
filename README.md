@@ -21,7 +21,13 @@ launchctl bootstrap gui/501 /Users/mtm/Library/LaunchAgents/com.taylormonacelli.
 launchctl bootout gui/501/com.taylormonacelli.burningbuffalo
 ```
 
-After editing the config, turn it off and on again.
+After editing the config or the code, restart it:
+
+```sh
+launchctl kickstart -k gui/501/com.taylormonacelli.burningbuffalo
+```
+
+A restart forgets the last state when it is kept in memory, so it repeats the alert if the disk is still low.
 
 ## Check
 
