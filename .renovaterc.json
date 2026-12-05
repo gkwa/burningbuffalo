@@ -19,6 +19,11 @@
       "description": "requires-python is a floor for users, not a version to pin",
       "matchDepTypes": ["requires-python"],
       "enabled": false
+    },
+    {
+      "description": "Wait before trusting a new action release, so a compromised one is likely caught and pulled first",
+      "matchManagers": ["github-actions"],
+      "minimumReleaseAge": "3 days"
     }
   ],
   "platformAutomerge": true,
