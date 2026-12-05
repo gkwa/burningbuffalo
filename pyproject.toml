@@ -1,0 +1,30 @@
+[project]
+name = "burningbuffalo"
+version = "0.1.0"
+description = "Notify once through ntfy when free disk space crosses a threshold"
+readme = "README.md"
+authors = [
+    { name = "Taylor Monacelli", email = "taylormonacelli@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = ["certifi"]
+
+[project.scripts]
+burningbuffalo = "burningbuffalo:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+preview = true
+
+[tool.ruff.lint]
+select = ["F", "E", "W"]
+extend-select = ["I"]
+extend-safe-fixes = ["F401", "F841"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,9 @@
+path = "/"
+check_interval_minutes = 15
+heartbeat_interval_hours = 24
+low_below_percent = 2.0
+ok_above_percent = 3.0
+state_store = "memory"
+state_file = "/Users/mtm/Library/Application Support/burningbuffalo/state.json"
+ntfy_server = "https://ntfy.sh"
+ntfy_topic = "burningbuffalo"
